@@ -5,7 +5,10 @@ import {
   getMyServiceRequests,
   getAvailableServiceRequests,
   acceptServiceRequest,
-  rejectServiceRequest
+  rejectServiceRequest,
+  getAssignedServiceRequests,
+  startServiceRequest,
+  completeServiceRequest
 } from './serviceRequest.controller.js';
 
 import {
@@ -35,6 +38,13 @@ router.patch('/:id/accept', authenticate, authorize('TECNICO'), acceptServiceReq
 
 // Rechazar solicitud - TECNICO
 router.patch('/:id/reject', authenticate, authorize('TECNICO'), rejectServiceRequest);
+
+// Trabajos del técnico autenticado - URBAN-74
+router.get('/assigned', authenticate, authorize('TECNICO'), getAssignedServiceRequests);
+
+// Cambios de estado siempre autorizados en el servidor
+router.patch('/:id/start', authenticate, authorize('TECNICO'), startServiceRequest);
+router.patch('/:id/complete', authenticate, authorize('TECNICO'), completeServiceRequest);
 
 export default router;
 
