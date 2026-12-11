@@ -151,4 +151,4 @@ Se realizaron pruebas funcionales manuales con Postman y verificaciones de persi
 
 Proyecto desarrollado en Talently Lab mediante trabajo colaborativo entre Backend, Frontend, UX/UI, QA y Project Management.
 
-**Responsable de Backend:** M. Daniela Rios Valencia.
+**Responsable de Backend: M. Daniela Rios Valencia.**
