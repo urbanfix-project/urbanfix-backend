@@ -342,3 +342,69 @@
  *               $ref: '#/components/schemas/ServiceRequestError'
  */
 
+/**
+ * @swagger
+ * /api/service-requests/assigned:
+ *   get:
+ *     summary: Listar trabajos asignados al técnico autenticado
+ *     tags: [Service Requests]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Trabajos realmente asignados al técnico; incluye datos de contacto básicos del cliente
+ *       401:
+ *         description: No autenticado
+ *       403:
+ *         description: Rol distinto de TECNICO
+ */
+
+/**
+ * @swagger
+ * /api/service-requests/{id}/start:
+ *   patch:
+ *     summary: Iniciar trabajo asignado (ACEPTADA a EN_PROGRESO)
+ *     tags: [Service Requests]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Estado EN_PROGRESO registrado
+ *       403:
+ *         description: Trabajo asignado a otro técnico
+ *       404:
+ *         description: Solicitud inexistente
+ *       409:
+ *         description: Estado no permite iniciar el trabajo
+ */
+
+/**
+ * @swagger
+ * /api/service-requests/{id}/complete:
+ *   patch:
+ *     summary: Completar trabajo asignado (ACEPTADA o EN_PROGRESO a COMPLETADA)
+ *     tags: [Service Requests]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Estado COMPLETADA registrado
+ *       403:
+ *         description: Trabajo asignado a otro técnico
+ *       404:
+ *         description: Solicitud inexistente
+ *       409:
+ *         description: Estado no permite completar el trabajo
+ */

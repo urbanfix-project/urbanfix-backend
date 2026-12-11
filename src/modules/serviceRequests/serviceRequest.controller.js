@@ -161,3 +161,42 @@ export const rejectServiceRequest = async (req, res) => {
     return ResponseHelper.error(res);
   }
 };
+
+// URBAN-74: trabajos del técnico autenticado, sin registros de ejemplo.
+export const getAssignedServiceRequests = async (req, res) => {
+  try {
+    const trabajos = await serviceRequestService.getAssignedServiceRequests(req.user.id);
+    return ResponseHelper.success(res, trabajos, 'Trabajos asignados obtenidos correctamente');
+  } catch (error) {
+    console.error('Error en getAssignedServiceRequests:', error);
+    return ResponseHelper.error(res);
+  }
+};
+
+// Solo el técnico asignado puede iniciar un trabajo ACEPTADA.
+export const startServiceRequest = async (req, res) => {
+  try {
+    const result = await serviceRequestService.startServiceRequest(req.params.id, req.user.id);
+    if (result.error === 'NOT_FOUND') return ResponseHelper.notFound(res, 'Solicitud no encontrada');
+    if (result.error === 'FORBIDDEN') return ResponseHelper.forbidden(res, 'Esta solicitud no está asignada a tu usuario');
+    if (result.error === 'INVALID_STATUS') return ResponseHelper.conflict(res, 'El trabajo no se puede iniciar en su estado actual');
+    return ResponseHelper.success(res, result.data, 'Trabajo iniciado correctamente');
+  } catch (error) {
+    console.error('Error al iniciar trabajo:', error);
+    return ResponseHelper.error(res);
+  }
+};
+
+// Solo el técnico asignado puede completar un trabajo activo.
+export const completeServiceRequest = async (req, res) => {
+  try {
+    const result = await serviceRequestService.completeServiceRequest(req.params.id, req.user.id);
+    if (result.error === 'NOT_FOUND') return ResponseHelper.notFound(res, 'Solicitud no encontrada');
+    if (result.error === 'FORBIDDEN') return ResponseHelper.forbidden(res, 'Esta solicitud no está asignada a tu usuario');
+    if (result.error === 'INVALID_STATUS') return ResponseHelper.conflict(res, 'El trabajo no se puede completar en su estado actual');
+    return ResponseHelper.success(res, result.data, 'Trabajo completado correctamente');
+  } catch (error) {
+    console.error('Error al completar trabajo:', error);
+    return ResponseHelper.error(res);
+  }
+};

@@ -167,3 +167,51 @@ export const rejectServiceRequest = async (id, technicianId) => {
 
   return { data: updated };
 };
+
+// URBAN-74: devuelve exclusivamente los trabajos del técnico autenticado.
+export const getAssignedServiceRequests = async (technicianId) => {
+  return prisma.serviceRequest.findMany({
+    where: { technicianId },
+    include: {
+      client: {
+        select: { name: true, phone: true },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+};
+
+// Las transiciones son atómicas y verifican propietario y estado en PostgreSQL.
+const updateAssignedStatus = async (id, technicianId, nextStatus, allowedStatuses) => {
+  const existing = await prisma.serviceRequest.findUnique({
+    where: { id },
+    select: { id: true, technicianId: true, status: true },
+  });
+
+  if (!existing) return { error: 'NOT_FOUND' };
+  if (existing.technicianId !== technicianId) return { error: 'FORBIDDEN' };
+
+  const result = await prisma.serviceRequest.updateMany({
+    where: {
+      id,
+      technicianId,
+      status: { in: allowedStatuses },
+    },
+    data: { status: nextStatus },
+  });
+  if (result.count !== 1) return { error: 'INVALID_STATUS' };
+
+  const updated = await prisma.serviceRequest.findUnique({
+    where: { id },
+    include: { client: { select: { name: true, phone: true } } },
+  });
+  return { data: updated };
+};
+
+// ACEPTADA -> EN_PROGRESO.
+export const startServiceRequest = (id, technicianId) =>
+  updateAssignedStatus(id, technicianId, 'EN_PROGRESO', ['ACEPTADA']);
+
+// ACEPTADA / EN_PROGRESO -> COMPLETADA.
+export const completeServiceRequest = (id, technicianId) =>
+  updateAssignedStatus(id, technicianId, 'COMPLETADA', ['ACEPTADA', 'EN_PROGRESO']);
